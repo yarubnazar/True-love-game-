@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html id="html-root" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Couple Secrets Pro - Yaareb Nazar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050510;
+            --accent: #c5a059;
+            --gold-bright: #ffd700;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Tajawal', 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* تأثير النجوم في الخلفية */
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            opacity: 0.5; animation: twinkle var(--duration) infinite;
+        }
+
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; scale: 1.2; } }
+
+        /* الواجهات */
+        .screen {
+            display: none; text-align: center; width: 90%; max-width: 500px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .screen.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .glass-box {
+            background: var(--glass); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px; border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* المصباح نيون */
+        .lamp-container { margin: 20px auto; width: 60px; height: 100px; position: relative; }
+        .lamp {
+            width: 40px; height: 40px; background: #fff; border-radius: 50%;
+            margin: 0 auto; box-shadow: 0 0 30px #fff, 0 0 60px #ffd700;
+            transition: 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .lamp.off { background: #333; box-shadow: none; }
+
+        /* الأزرار */
+        .btn {
+            background: linear-gradient(45deg, var(--accent), var(--gold-bright));
+            color: #000; border: none; padding: 15px 45px; border-radius: 50px;
+            font-weight: bold; font-size: 1.1rem; cursor: pointer; margin: 10px;
+            transition: 0.3s; text-transform: uppercase;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--gold-bright); }
+
+        .dev-credit { margin-top: 30px; font-size: 0.7rem; opacity: 0.5; letter-spacing: 2px; }
+
+        /* اللوحة الرئيسية */
+        #game-board { max-width: 900px; }
+        .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 20px; }
+        .cell {
+            aspect-ratio: 1/1; background: var(--glass); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem; color: var(--accent); cursor: pointer; position: relative; transition: 0.3s;
+        }
+        .cell.used { opacity: 0.2; pointer-events: none; text-decoration: line-through; }
+        .cell.used::after { content: 'X'; position: absolute; font-size: 2rem; color: var(--accent); opacity: 0.5; }
+
+        /* Popup */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 100;
+        }
+        .card { background: #fff; color: #000; padding: 40px; border-radius: 30px; text-align: center; width: 85%; max-width: 450px; }
+        
+        @media (max-width: 600px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="star-field"></div>
+
+    <div id="lang-screen" class="screen active">
+        <div class="glass-box">
+            <h2 id="lang-title">Choose Language / اختر اللغة</h2>
+            <button class="btn" onclick="setLang('ar')">العربية</button>
+            <button class="btn" onclick="setLang('en')">English</button>
+            <div class="dev-credit">BY YAAREB NAZAR</div>
+        </div>
+    </div>
+
+    <div id="mood-screen" class="screen">
+        <div class="glass-box">
+            <h2 id="mood-title">تجهيز الأجواء</h2>
+            <div class="lamp-container"><div id="neon-lamp" class="lamp"></div></div>
+            <p id="mood-text">الرجاء إطفاء الأنوار في الغرفة، والاقتراب من بعضكما البعض تحت غطاء دافئ...</p>
+            <button class="btn" onclick="nextScreen('setup-screen')">التالي</button>
+            <div class="dev-credit">BY YAAREB NAZAR</div>
+        </div>
+    </div>
+
+    <div id="setup-screen" class="screen">
+        <div class="glass-box">
+            <h2 id="setup-title">من سيلعب؟</h2>
+            <input type="text" id="p1" placeholder="الاسم الأول" style="width: 80%; padding: 12px; margin: 10px; border-radius: 10px; border: 1px solid var(--accent); background: #000; color: #fff; text-align: center;">
+            <input type="text" id="p2" placeholder="الاسم الثاني" style="width: 80%; padding: 12px; margin: 10px; border-radius: 10px; border: 1px solid var(--accent); background: #000; color: #fff; text-align: center;">
+            <br>
+            <button class="btn" onclick="startGame()" id="start-game-btn">ابدأ اللعبة</button>
+            <div class="dev-credit">BY YAAREB NAZAR</div>
+        </div>
+    </div>
+
+    <div id="game-board" class="screen">
+        <h2 id="turn-display" style="color: var(--gold-bright);"></h2>
+        <div class="grid" id="main-grid"></div>
+        <div class="dev-credit">BY YAAREB NAZAR</div>
+    </div>
+
+    <div id="overlay">
+        <div class="card">
+            <h3 id="popup-text"></h3>
+            <div id="timer" style="font-size: 3rem; color: #e91e63; font-weight: bold; margin: 10px 0;">15</div>
+            <button class="btn" id="done-btn" onclick="hidePopup()" style="background: #1a1a2e; color: #fff;">تم</button>
+        </div>
+    </div>
+
+    <script>
+        // نظام النجوم
+        const starField = document.getElementById('star-field');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+            starField.appendChild(star);
+        }
+
+        let currentLang = 'ar';
+        const dict = {
+            ar: {
+                moodT: "تهيئة الأجواء", moodD: "أطفئا الأنوار الآن.. كونا قريبين جداً وضعا عليكما غطاءً دافئاً. الأجواء الآن لكما وحدكما.",
+                setupT: "استعداد؟", p1: "اسم الزوج", p2: "اسم الزوجة", start: "لنبدأ الآن", turn: "دور: ",
+                done: "تم التنفيذ ✓",
+                tasks: [
+                    { t: "تجميد لمدة 15 ثانية: ابقَ في مكانك ودع شريكك يفعل ما يحلو له بك", s: true },
+                    { t: "اشترِ لي شيئاً باللون الأحمر بعد نهاية اللعبة", s: false },
+                    { t: "أخبرني بسرك الكبير جداً", s: false },
+                    { t: "قبلة لمدة 15 ثانية", s: true },
+                    { t: "قبلة على الرقبة لمدة 15 ثانية", s: true },
+                    { t: "عانقني لمدة 15 ثانية", s: true },
+                    { t: "أخبرني نكتة مضحكة", s: false },
+                    { t: "ما هو أكثر شيء تحبه في جسدي؟", s: false },
+                    { t: "دعني أشرب الماء من فمك", s: false },
+                    { t: "ضع ماءً في فمك وسأحاول إضحاكك غصباً عنك", s: false },
+                    { t: "تدليك لي لمدة 15 ثانية", s: true },
+                    { t: "دغدغني لمدة 15 ثانية", s: true }
+                ]
+            },
+            en: {
+                moodT: "Setting the Mood", moodD: "Turn off the lights.. get closer and cover yourselves with a warm blanket. The stars are watching you.",
+                setupT: "Who's Playing?", p1: "Husband's Name", p2: "Wife's Name", start: "Let's Start", turn: "Turn: ",
+                done: "Done ✓",
+                tasks: [
+                    { t: "15s Freeze: Stay still and let your partner do whatever they want to you", s: true },
+                    { t: "Buy me something RED after the game", s: false },
+                    { t: "Tell me a super secret", s: false },
+                    { t: "Kiss me for 15 seconds", s: true },
+                    { t: "Kiss my neck for 15 seconds", s: true },
+                    { t: "Hug me for 15 seconds", s: true },
+                    { t: "Tell me a joke", s: false },
+                    { t: "What is your favorite part of my body?", s: false },
+                    { t: "Let me drink water from your mouth", s: false },
+                    { t: "Put water in your mouth and I'll try to make you laugh", s: false },
+                    { t: "Massage me for 15 seconds", s: true },
+                    { t: "Tickle me for 15 seconds", s: true }
+                ]
+            }
+        };
+
+        function setLang(l) {
+            currentLang = l;
+            document.getElementById('html-root').dir = l === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('html-root').lang = l;
+            
+            // تحديث نصوص الواجهات
+            const d = dict[l];
+            document.getElementById('mood-title').innerText = d.moodT;
+            document.getElementById('mood-text').innerText = d.moodD;
+            document.getElementById('setup-title').innerText = d.setupT;
+            document.getElementById('p1').placeholder = d.p1;
+            document.getElementById('p2').placeholder = d.p2;
+            document.getElementById('start-game-btn').innerText = d.start;
+            document.getElementById('done-btn').innerText = d.done;
+
+            nextScreen('mood-screen');
+            setTimeout(() => document.getElementById('neon-lamp').classList.add('off'), 1500);
+        }
+
+        function nextScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        let players = [], currentIdx = 0, clock;
+
+        function startGame() {
+            const n1 = document.getElementById('p1').value, n2 = document.getElementById('p2').value;
+            if(!n1 || !n2) return;
+            players = [n1, n2];
+            nextScreen('game-board');
+            updateTurnText();
+            renderGrid();
+        }
+
+        function updateTurnText() {
+            document.getElementById('turn-display').innerText = dict[currentLang].turn + players[currentIdx];
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('main-grid');
+            // نأخذ التحديات ونكررها لتصبح 30
+            let allTasks = [];
+            while(allTasks.length < 30) allTasks = allTasks.concat(dict[currentLang].tasks);
+            allTasks = allTasks.slice(0, 30).sort(() => Math.random() - 0.5);
+
+            allTasks.forEach((task, i) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.innerText = i + 1;
+                cell.onclick = () => {
+                    cell.classList.add('used');
+                    showPopup(task);
+                };
+                grid.appendChild(cell);
+            });
+        }
+
+        function showPopup(task) {
+            const over = document.getElementById('overlay'), txt = document.getElementById('popup-text'), 
+                  tmr = document.getElementById('timer'), btn = document.getElementById('done-btn');
+            txt.innerText = task.t;
+            over.style.display = 'flex';
+            if(task.s) {
+                tmr.style.display = 'block'; btn.style.display = 'none';
+                let s = 15; tmr.innerText = s;
+                clearInterval(clock);
+                clock = setInterval(() => {
+                    s--; tmr.innerText = s;
+                    if(s <= 0) { clearInterval(clock); setTimeout(hidePopup, 800); }
+                }, 1000);
+            } else {
+                tmr.style.display = 'none'; btn.style.display = 'block';
+            }
+        }
+
+        function hidePopup() {
+            document.getElementById('overlay').style.display = 'none';
+            currentIdx = currentIdx === 0 ? 1 : 0;
+            updateTurnText();
+        }
+    </script>
+</body>
+</html>
